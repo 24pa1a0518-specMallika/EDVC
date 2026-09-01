@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NestEase — Smart PG/Hostel Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= SPLASH ================= -->
+  <section class="screen active" id="screen-splash">
+    <div class="top-strip"></div>
+    <div class="splash-top">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 11.5 12 4l8 7.5"/>
+          <path d="M6 10.5V20h12v-9.5"/>
+          <path d="M10 20v-5h4v5"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">NestEase</h1>
+      <p class="brand-tag">Smart PG &amp; Hostel management — rent, attendance, rooms and complaints, all in one place.</p>
+    </div>
+    <div class="splash-choices">
+      <div class="role-card" id="choose-resident">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.4 7-6.4s7 2.8 7 6.4"/></svg>
+        </div>
+        <div class="role-text">
+          <strong>I'm a Resident</strong>
+          <span>Sign up or log in to your room</span>
+        </div>
+        <div class="chev">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+      <div class="role-card" id="choose-owner">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        </div>
+        <div class="role-text">
+          <strong>I'm the Owner</strong>
+          <span>Manage your PG or hostel</span>
+        </div>
+        <div class="chev">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESIDENT AUTH ================= -->
+  <section class="screen" id="screen-resident-auth">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-splash">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div><h2>Resident access</h2><div class="sub">Log in or create your account</div></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-mode="login">Log In</button>
+      <button class="auth-tab" data-mode="signup">Sign Up</button>
+    </div>
+    <div class="body-scroll">
+
+      <!-- login -->
+      <form id="resident-login-form">
+        <div class="field">
+          <label>Phone number</label>
+          <input type="tel" id="login-phone" placeholder="10-digit mobile number" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-block">Log In</button>
+        </div>
+        <div class="field-hint" style="text-align:center;margin-top:14px;">Demo login: 9876543210 / demo123</div>
+      </form>
+
+      <!-- signup -->
+      <form id="resident-signup-form" style="display:none;">
+        <div class="section-title">Personal details</div>
+        <div class="field"><label>Full name</label><input type="text" id="signup-name" placeholder="e.g. Ananya Rao" required></div>
+        <div class="field"><label>Father's name</label><input type="text" id="signup-father" placeholder="e.g. Srinivasa Rao" required></div>
+        <div class="field"><label>Phone number</label><input type="tel" id="signup-phone" placeholder="10-digit mobile number" required></div>
+        <div class="field"><label>Password</label><input type="password" id="signup-password" placeholder="Create a password" required></div>
+
+        <div class="section-title">Documents</div>
+        <div class="field">
+          <label>Aadhaar card</label>
+          <div class="upload-box">
+            <input type="file" id="aadhaar-upload" accept="image/*,.pdf">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></div>
+            <div class="upload-text"><strong>Upload Aadhaar card</strong><span id="aadhaar-filename">Tap to upload (PDF or image)</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Passport-size photo</label>
+          <div class="upload-box">
+            <input type="file" id="photo-upload" accept="image/*">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="3.2"/><path d="M5 20c0-3.4 3.1-6 7-6s7 2.6 7 6"/></svg></div>
+            <div class="upload-text"><strong>Upload photo</strong><span id="photo-filename">Tap to upload (image)</span></div>
+          </div>
+        </div>
+
+        <div class="section-title">Room booking</div>
+        <div class="field">
+          <label>Preferred room type</label>
+          <select id="signup-room-type" required></select>
+          <div class="field-hint">We'll allocate the nearest available room of this type.</div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-block">Create account &amp; book room</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= OWNER AUTH ================= -->
+  <section class="screen" id="screen-owner-auth">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-splash">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div><h2>Owner access</h2><div class="sub">Log in or register your property</div></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-mode="login">Log In</button>
+      <button class="auth-tab" data-mode="signup">Sign Up</button>
+    </div>
+    <div class="body-scroll">
+
+      <!-- login -->
+      <form id="owner-login-form">
+        <div class="field"><label>Phone number</label><input type="tel" id="owner-login-phone" placeholder="10-digit mobile number" required></div>
+        <div class="field"><label>Password</label><input type="password" id="owner-login-password" placeholder="Enter your password" required></div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary btn-block">Log In</button></div>
+        <div class="field-hint" style="text-align:center;margin-top:14px;">Demo login: 9000011122 / owner123</div>
+      </form>
+
+      <!-- signup -->
+      <form id="owner-signup-form" style="display:none;">
+        <div class="field"><label>Owner name</label><input type="text" id="owner-signup-name" placeholder="e.g. Suresh Kumar" required></div>
+        <div class="field"><label>Father's name</label><input type="text" id="owner-signup-father" placeholder="e.g. Ramaiah Kumar" required></div>
+        <div class="field"><label>Phone number</label><input type="tel" id="owner-signup-phone" placeholder="10-digit mobile number" required></div>
+        <div class="field"><label>PG / Hostel location</label><input type="text" id="owner-signup-location" placeholder="Area, city" required></div>
+        <div class="field"><label>Password</label><input type="password" id="owner-signup-password" placeholder="Create a password" required></div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary btn-block">Create owner account</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= RESIDENT DASHBOARD ================= -->
+  <section class="screen" id="screen-resident-dashboard">
+    <div class="dash-topbar">
+      <div class="dash-hello"><span>Welcome back</span><strong id="resident-dash-name">Resident</strong></div>
+      <div class="avatar-btn" data-logout title="Log out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </div>
+    </div>
+    <div class="body-scroll" style="padding-left:0;padding-right:0;">
+      <div class="status-banner" style="margin-left:22px;margin-right:22px;">
+        <div>
+          <div class="label">Your room</div>
+          <div class="value" id="resident-room-value">—</div>
+        </div>
+        <div class="pill" id="resident-rent-pill">Rent status</div>
+      </div>
+
+      <div class="section-title" style="padding:0 22px;">Manage your stay</div>
+      <div class="grid-cards">
+        <div class="tile" id="tile-rent">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
+          <strong>Rent Details</strong><span>Dues &amp; payment history</span>
+        </div>
+        <div class="tile" id="tile-attendance">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+          <strong>Attendance</strong><span>Your daily record</span>
+        </div>
+        <div class="tile" id="tile-owner-details">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.4 3.1-6 7-6s7 2.6 7 6"/></svg></div>
+          <strong>Owner Details</strong><span>Contact &amp; PG info</span>
+        </div>
+        <div class="tile" id="tile-complaints">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.29 3.86l-8.18 14.16A1 1 0 0 0 3 19.5h18a1 1 0 0 0 .89-1.48L13.71 3.86a1 1 0 0 0-1.42 0z"/></svg></div>
+          <strong>Complaints</strong><span>Raise or track issues</span>
+        </div>
+        <div class="tile wide-tile" id="tile-room-booking">
+          <div class="wide-left">
+            <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+            <div><strong>Room Booking</strong><span style="display:block;">Browse &amp; switch rooms</span></div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--slate-light);flex-shrink:0;"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RENT DETAILS (resident) ================= -->
+  <section class="screen" id="screen-rent-details">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-resident-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Rent Details</h2><div class="sub">Your dues and payment history</div></div>
+    </div>
+    <div class="body-scroll" id="rent-details-content"></div>
+  </section>
+
+  <!-- ================= ATTENDANCE (resident) ================= -->
+  <section class="screen" id="screen-attendance">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-resident-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Attendance</h2><div class="sub">Your daily presence record</div></div>
+    </div>
+    <div class="body-scroll" id="attendance-content"></div>
+  </section>
+
+  <!-- ================= OWNER DETAILS (resident view) ================= -->
+  <section class="screen" id="screen-owner-details">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-resident-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Owner Details</h2><div class="sub">Who to contact for help</div></div>
+    </div>
+    <div class="body-scroll" id="owner-details-content"></div>
+  </section>
+
+  <!-- ================= COMPLAINTS (resident) ================= -->
+  <section class="screen" id="screen-complaints-resident">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-resident-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Complaints</h2><div class="sub">Raise an issue or check status</div></div>
+    </div>
+    <div class="body-scroll">
+      <div class="panel">
+        <div class="panel-title">Raise a new complaint</div>
+        <div class="field-hint" style="margin-bottom:10px;">Choose a category</div>
+        <div class="chip-row" id="complaint-categories"></div>
+        <div class="field">
+          <label>Describe the issue</label>
+          <textarea id="complaint-text" placeholder="Tell us what's wrong and where…"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" id="submit-complaint-btn">Submit complaint</button>
+      </div>
+      <div class="section-title">Your complaints</div>
+      <div id="my-complaints-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= ROOM BOOKING (resident) ================= -->
+  <section class="screen" id="screen-room-booking">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-resident-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Room Booking</h2><div class="sub">Available rooms in your PG</div></div>
+    </div>
+    <div class="body-scroll" id="room-booking-list"></div>
+  </section>
+
+  <!-- ================= OWNER DASHBOARD ================= -->
+  <section class="screen" id="screen-owner-dashboard">
+    <div class="dash-topbar">
+      <div class="dash-hello"><span>Managing as</span><strong id="owner-dash-name">Owner</strong></div>
+      <div class="avatar-btn" data-logout title="Log out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </div>
+    </div>
+    <div class="body-scroll" style="padding-left:0;padding-right:0;">
+      <div class="stat-row" style="margin:0 22px 18px;">
+        <div class="stat-box"><strong id="owner-resident-count">0</strong><span>Residents</span></div>
+        <div class="stat-box"><strong id="owner-open-complaints">0</strong><span>Open complaints</span></div>
+      </div>
+      <div class="section-title" style="padding:0 22px;">Manage your property</div>
+      <div class="grid-cards">
+        <div class="tile" id="owner-tile-residents">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6M16 8a3 3 0 1 1 3 3M17 14c2.8.4 5 2.4 5 6"/></svg></div>
+          <strong>Residents</strong><span>View all residents</span>
+        </div>
+        <div class="tile" id="owner-tile-rent">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
+          <strong>Rent Details</strong><span>Track collections</span>
+        </div>
+        <div class="tile" id="owner-tile-attendance">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+          <strong>Attendance</strong><span>Daily presence</span>
+        </div>
+        <div class="tile" id="owner-tile-rooms">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+          <strong>Rooms</strong><span>Manage &amp; book rooms</span>
+        </div>
+        <div class="tile" id="owner-tile-complaints">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.29 3.86l-8.18 14.16A1 1 0 0 0 3 19.5h18a1 1 0 0 0 .89-1.48L13.71 3.86a1 1 0 0 0-1.42 0z"/></svg></div>
+          <strong>Complaints</strong><span>Review &amp; resolve</span>
+        </div>
+        <div class="tile" id="owner-tile-documents">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg></div>
+          <strong>Documents</strong><span>Aadhaar &amp; photos</span>
+        </div>
+        <div class="tile wide-tile" id="owner-tile-visitors">
+          <div class="wide-left">
+            <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 12h6M9 16h4"/></svg></div>
+            <div><strong>Visitors</strong><span style="display:block;">Log &amp; view gate entries</span></div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--slate-light);flex-shrink:0;"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OWNER: RESIDENTS ================= -->
+  <section class="screen" id="screen-owner-residents">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Residents</h2><div class="sub">Everyone currently staying</div></div>
+    </div>
+    <div class="body-scroll" id="owner-residents-list"></div>
+  </section>
+
+  <!-- ================= OWNER: RENT ================= -->
+  <section class="screen" id="screen-owner-rent">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Rent Details</h2><div class="sub">Collections across residents</div></div>
+    </div>
+    <div class="body-scroll" id="owner-rent-list"></div>
+  </section>
+
+  <!-- ================= OWNER: ATTENDANCE ================= -->
+  <section class="screen" id="screen-owner-attendance">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Attendance</h2><div class="sub">Monthly presence by resident</div></div>
+    </div>
+    <div class="body-scroll" id="owner-attendance-list"></div>
+  </section>
+
+  <!-- ================= OWNER: ROOMS ================= -->
+  <section class="screen" id="screen-owner-rooms">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Rooms</h2><div class="sub">Occupancy across the property</div></div>
+    </div>
+    <div class="body-scroll">
+      <button class="btn btn-outline btn-block" data-open-modal="modal-add-room" style="margin-bottom:18px;">+ Add a new room</button>
+      <div id="owner-rooms-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= OWNER: COMPLAINTS ================= -->
+  <section class="screen" id="screen-owner-complaints">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Complaints</h2><div class="sub">Raised by residents</div></div>
+    </div>
+    <div class="body-scroll" id="owner-complaints-list"></div>
+  </section>
+
+  <!-- ================= OWNER: DOCUMENTS ================= -->
+  <section class="screen" id="screen-owner-documents">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Documents</h2><div class="sub">Aadhaar cards &amp; photos on file</div></div>
+    </div>
+    <div class="body-scroll" id="owner-documents-list"></div>
+  </section>
+
+  <!-- ================= OWNER: VISITORS ================= -->
+  <section class="screen" id="screen-owner-visitors">
+    <div class="screen-header">
+      <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div><h2>Visitors</h2><div class="sub">Gate entries for the property</div></div>
+    </div>
+    <div class="body-scroll">
+      <button class="btn btn-outline btn-block" data-open-modal="modal-add-visitor" style="margin-bottom:18px;">+ Log a visitor</button>
+      <div id="owner-visitors-list"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ modal: add room ============ -->
+<div class="modal-backdrop" id="modal-add-room">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Add a new room</h3>
+    <div class="modal-sub">This will appear in room booking for residents.</div>
+    <form id="add-room-form">
+      <div class="field"><label>Room number</label><input type="text" id="new-room-number" placeholder="e.g. D-401" required></div>
+      <div class="field"><label>Room type</label><input type="text" id="new-room-type" placeholder="e.g. Double Sharing" required></div>
+      <div class="field"><label>Capacity (beds)</label><input type="number" id="new-room-capacity" min="1" placeholder="e.g. 2" required></div>
+      <div class="field"><label>Monthly rent (₹)</label><input type="number" id="new-room-rent" min="0" placeholder="e.g. 8500" required></div>
+      <button type="submit" class="btn btn-primary btn-block">Add room</button>
+      <button type="button" class="btn btn-ghost btn-block" data-close-modal>Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ modal: add visitor ============ -->
+<div class="modal-backdrop" id="modal-add-visitor">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Log a visitor</h3>
+    <div class="modal-sub">Record who's entering the property.</div>
+    <form id="add-visitor-form">
+      <div class="field"><label>Visitor name</label><input type="text" id="visitor-name" placeholder="Full name" required></div>
+      <div class="field"><label>Here to meet</label><input type="text" id="visitor-to-meet" placeholder="Resident's name" required></div>
+      <div class="field"><label>Phone number</label><input type="tel" id="visitor-phone" placeholder="10-digit mobile number" required></div>
+      <div class="field"><label>Purpose of visit</label><input type="text" id="visitor-purpose" placeholder="e.g. Family visit" required></div>
+      <button type="submit" class="btn btn-primary btn-block">Log visitor</button>
+      <button type="button" class="btn btn-ghost btn-block" data-close-modal>Cancel</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
