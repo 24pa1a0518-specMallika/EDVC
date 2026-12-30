@@ -78,7 +78,6 @@
         <div class="form-actions">
           <button type="submit" class="btn btn-primary btn-block">Log In</button>
         </div>
-        <div class="field-hint" style="text-align:center;margin-top:14px;">Demo login: 9876543210 / demo123</div>
       </form>
 
       <!-- signup -->
@@ -87,7 +86,7 @@
         <div class="field"><label>Full name</label><input type="text" id="signup-name" placeholder="e.g. Ananya Rao" required></div>
         <div class="field"><label>Father's name</label><input type="text" id="signup-father" placeholder="e.g. Srinivasa Rao" required></div>
         <div class="field"><label>Phone number</label><input type="tel" id="signup-phone" placeholder="10-digit mobile number" required></div>
-        <div class="field"><label>Password</label><input type="password" id="signup-password" placeholder="Create a password" required></div>
+        <div class="field"><label>Password</label><input type="password" id="signup-password" placeholder="Create a password (8+ characters)" minlength="8" required></div>
 
         <div class="section-title">Documents</div>
         <div class="field">
@@ -108,6 +107,11 @@
         </div>
 
         <div class="section-title">Room booking</div>
+        <div class="field">
+          <label>PG / Hostel</label>
+          <select id="signup-property" required></select>
+          <div class="field-hint">Choose the property you are joining.</div>
+        </div>
         <div class="field">
           <label>Preferred room type</label>
           <select id="signup-room-type" required></select>
@@ -140,7 +144,6 @@
         <div class="field"><label>Phone number</label><input type="tel" id="owner-login-phone" placeholder="10-digit mobile number" required></div>
         <div class="field"><label>Password</label><input type="password" id="owner-login-password" placeholder="Enter your password" required></div>
         <div class="form-actions"><button type="submit" class="btn btn-primary btn-block">Log In</button></div>
-        <div class="field-hint" style="text-align:center;margin-top:14px;">Demo login: 9000011122 / owner123</div>
       </form>
 
       <!-- signup -->
@@ -149,7 +152,7 @@
         <div class="field"><label>Father's name</label><input type="text" id="owner-signup-father" placeholder="e.g. Ramaiah Kumar" required></div>
         <div class="field"><label>Phone number</label><input type="tel" id="owner-signup-phone" placeholder="10-digit mobile number" required></div>
         <div class="field"><label>PG / Hostel location</label><input type="text" id="owner-signup-location" placeholder="Area, city" required></div>
-        <div class="field"><label>Password</label><input type="password" id="owner-signup-password" placeholder="Create a password" required></div>
+        <div class="field"><label>Password</label><input type="password" id="owner-signup-password" placeholder="Create a password (8+ characters)" minlength="8" required></div>
         <div class="form-actions"><button type="submit" class="btn btn-primary btn-block">Create owner account</button></div>
       </form>
     </div>
@@ -333,7 +336,16 @@
       <div class="back-btn" data-back="screen-owner-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
       <div><h2>Attendance</h2><div class="sub">Monthly presence by resident</div></div>
     </div>
-    <div class="body-scroll" id="owner-attendance-list"></div>
+    <div class="body-scroll">
+      <div class="panel">
+        <div class="panel-title">Mark attendance</div>
+        <div class="field"><label>Resident</label><select id="attendance-resident" required></select></div>
+        <div class="field"><label>Date</label><input type="date" id="attendance-date" required></div>
+        <div class="field"><label>Status</label><select id="attendance-status"><option value="present">Present</option><option value="absent">Absent</option></select></div>
+        <button class="btn btn-primary btn-block" id="mark-attendance-btn">Save attendance</button>
+      </div>
+      <div id="owner-attendance-list"></div>
+    </div>
   </section>
 
   <!-- ================= OWNER: ROOMS ================= -->
@@ -416,6 +428,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
