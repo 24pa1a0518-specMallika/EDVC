@@ -15,6 +15,11 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
 const MONGODB_URI = process.env.MONGODB_URI;
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5500';
+const ALLOWED_ORIGINS = new Set([
+  'http://localhost:5500',
+  'https://nextwave-iota.vercel.app',
+  ...FRONTEND_ORIGIN.split(',').map(origin => origin.trim()).filter(Boolean)
+]);
 const IS_PROD = process.env.NODE_ENV === 'production';
 const COOKIE_NAME = 'nestease_auth';
 
@@ -24,7 +29,7 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || origin === FRONTEND_ORIGIN || origin === 'http://localhost:5500') return callback(null, true);
+    if (!origin || ALLOWED_ORIGINS.has(origin)) return callback(null, true);
     return callback(new Error('Origin not allowed'));
   },
   credentials: true
@@ -142,7 +147,7 @@ function requireRole(role) {
 function requireOrigin(req, res, next) {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
     const origin = req.get('origin');
-    if (origin && origin !== FRONTEND_ORIGIN && origin !== 'http://localhost:5500') return apiError(res, 403, 'Origin denied');
+    if (origin && !ALLOWED_ORIGINS.has(origin)) return apiError(res, 403, 'Origin denied');
   }
   next();
 }
@@ -204,12 +209,28 @@ app.post('/api/auth/register/resident', upload.fields([{ name: 'aadhaar', maxCou
       role: 'resident', name: name.trim(), father: father.trim(), phone: clean, passwordHash,
       propertyId, roomId: room._id, roomType, rentAmount: room.rent, aadhaarUrl, photoUrl
     });
-    room.occupants.push(user._id);
-    await room.save();
+    const allocatedRoom = await Room.findOneAndUpdate(
+      {
+        _id: room._id,
+        propertyId,
+        type: roomType,
+        occupants: { $ne: user._id },
+        $expr: { $lt: [{ $size: '$occupants' }, '$capacity'] }
+      },
+      { $push: { occupants: user._id } },
+      { new: true }
+    );
+    if (!allocatedRoom) {
+      await User.deleteOne({ _id: user._id });
+      return apiError(res, 409, 'That room type just became unavailable. Please select another room type.');
+    }
     const token = signToken(user);
     setAuthCookie(res, token);
     res.status(201).json({ role: 'resident', user: { id: user._id, name: user.name, phone: user.phone }, room: { id: room._id, number: room.number, type: room.type, rent: room.rent } });
-  } catch (error) { next(error); }
+  } catch (error) {
+    if (error?.code === 11000) return apiError(res, 409, 'Phone number already registered');
+    next(error);
+  }
 });
 
 app.post('/api/auth/login', async (req, res, next) => {

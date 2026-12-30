@@ -79,34 +79,70 @@ async function loadMe() {
 }
 
 async function loadProperties() {
-  const properties = await api('/properties');
   const select = $('#signup-property');
-  select.innerHTML = properties.map(property =>
-    `<option value="${property.id}">${escapeHtml(property.name)} — ${escapeHtml(property.location)}</option>`
-  ).join('');
-  if (!properties.length) select.innerHTML = '<option value="">No properties registered yet</option>';
-  await loadRoomTypes();
+  const submitButton = $('#resident-signup-form button[type="submit"]');
+  select.disabled = true;
+  submitButton.disabled = true;
+  select.innerHTML = '<option value="">Loading PGs / Hostels...</option>';
+  try {
+    const properties = await api('/properties');
+    select.innerHTML = properties.length
+      ? '<option value="">Select a PG / Hostel</option>' + properties.map(property =>
+        `<option value="${property.id}">${escapeHtml(property.name)} — ${escapeHtml(property.location)}</option>`
+      ).join('')
+      : '<option value="">No PG / Hostel has registered yet</option>';
+    select.disabled = false;
+    await loadRoomTypes();
+  } catch (error) {
+    select.innerHTML = '<option value="">Could not load PGs / Hostels</option>';
+    $('#signup-room-type').innerHTML = '<option value="">Select a PG / Hostel first</option>';
+    toast(error.message);
+  }
 }
 async function loadRoomTypes() {
   const propertyId = $('#signup-property').value;
   const select = $('#signup-room-type');
-  if (!propertyId) { select.innerHTML = '<option value="">Select a property first</option>'; return; }
-  const rooms = await api(`/rooms/available?propertyId=${encodeURIComponent(propertyId)}`);
-  const types = [...new Set(rooms.map(room => room.type))];
-  select.innerHTML = types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join('');
-  if (!types.length) select.innerHTML = '<option value="">No rooms available</option>';
+  const submitButton = $('#resident-signup-form button[type="submit"]');
+  submitButton.disabled = true;
+  if (!propertyId) {
+    select.innerHTML = '<option value="">Select a PG / Hostel first</option>';
+    select.disabled = true;
+    return;
+  }
+  select.disabled = true;
+  select.innerHTML = '<option value="">Loading room types...</option>';
+  try {
+    const rooms = await api(`/rooms/available?propertyId=${encodeURIComponent(propertyId)}`);
+    const types = [...new Set(rooms.map(room => room.type))];
+    select.innerHTML = types.length
+      ? '<option value="">Select a preferred room type</option>' + types.map(type =>
+        `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`
+      ).join('')
+      : '<option value="">No available room types at this PG / Hostel</option>';
+    select.disabled = false;
+    submitButton.disabled = !types.length;
+  } catch (error) {
+    select.innerHTML = '<option value="">Could not load room types</option>';
+    toast(error.message);
+  }
 }
 
 async function residentSignup(event) {
   event.preventDefault();
   const form = event.currentTarget;
+  const propertyId = $('#signup-property').value;
+  const roomType = $('#signup-room-type').value;
+  if (!propertyId || !roomType) {
+    toast('Select a PG / Hostel and an available room type.');
+    return;
+  }
   const data = new FormData();
   data.set('name', $('#signup-name').value.trim());
   data.set('father', $('#signup-father').value.trim());
   data.set('phone', $('#signup-phone').value.trim());
   data.set('password', $('#signup-password').value);
-  data.set('propertyId', $('#signup-property').value);
-  data.set('roomType', $('#signup-room-type').value);
+  data.set('propertyId', propertyId);
+  data.set('roomType', roomType);
   const aadhaar = $('#aadhaar-upload').files[0];
   const photo = $('#photo-upload').files[0];
   if (aadhaar) data.set('aadhaar', aadhaar);
@@ -375,6 +411,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#add-visitor-form').addEventListener('submit', addVisitor);
   $('#mark-attendance-btn').addEventListener('click', markAttendance);
   $('#signup-property').addEventListener('change', loadRoomTypes);
+  $('#signup-room-type').addEventListener('change', () => {
+    const submitButton = $('#resident-signup-form button[type="submit"]');
+    submitButton.disabled = !$('#signup-room-type').value;
+  });
   $('#aadhaar-upload').addEventListener('change', event => $('#aadhaar-filename').textContent = event.target.files[0]?.name || 'Tap to upload (PDF or image)');
   $('#photo-upload').addEventListener('change', event => $('#photo-filename').textContent = event.target.files[0]?.name || 'Tap to upload (image)');
   try { await loadProperties(); } catch (error) { toast('API unavailable. Check deployment configuration.'); }

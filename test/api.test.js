@@ -59,6 +59,8 @@ test('owner can add room and public property/room APIs expose real data', async 
   const rooms = await request(app).get(`/api/rooms/available?propertyId=${propertyId}`);
   assert.equal(rooms.status, 200);
   assert.equal(rooms.body[0].number, 'A-101');
+  assert.equal(rooms.body[0].type, 'Double Sharing');
+  assert.equal(rooms.body[0].available, 2);
 });
 
 test('resident registration allocates room and stores hashed password', async () => {
@@ -73,6 +75,9 @@ test('resident registration allocates room and stores hashed password', async ()
   residentId = response.body.user.id;
   const stored = await User.findById(residentId).lean();
   assert.equal(stored.roomId.toString(), roomId);
+  assert.equal(stored.propertyId.toString(), propertyId);
+  assert.equal(stored.roomType, 'Double Sharing');
+  assert.equal(stored.rentAmount, 8500);
   assert.equal(await require('bcryptjs').compare('secure-password', stored.passwordHash), true);
 });
 
